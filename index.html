@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Timer & Clock Overlay - from myuu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Chewy&amp;family=Fredoka:wght@300..700&amp;family=Google+Sans+Code:ital,wght@0,400..700;1,400..700&amp;family=Inter:wght@300..800&amp;family=Noto+Sans+JP:wght@400;700&amp;family=Nunito:wght@300..900&amp;family=Orbitron:wght@400..900&amp;family=Quicksand:wght@300..700&amp;family=Share+Tech+Mono&amp;family=Sniglet:wght@400;800&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Cozy Warm Palette (from rotatpr.html) */
+      --bg-dark: #0e1118;
+      --bg-light: #fff4f3;
+      --bg-sidebar-dark: #171c26;
+      --bg-sidebar-light: #fefbf7;
+      --bg-card: #ffcdc94d;
+      --bg-card-hover: #ffcdc975;
+      --border: #bc8984;
+      --border-light: #e8c4c1;
+      --text: #c96353;
+      --text-muted: #b32813;
+      --brand: #ffa5a5;
+      --brand-hover: #ffbebe;
+      --accent: #aaffe3; /* warm pink as default accent */
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --accent-yellow: #f59e0b;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --font: 'Google Sans Code', monospace, sans-serif;
+      --font-header: 'Chewy', system-ui, cursive;
+
+      /* Widget Default CSS values (customizable live by style settings) */
+      --widget-font: 'Quicksand', sans-serif;
+      --widget-color: #3b82f6;
+      --widget-bg: rgba(0, 0, 0, 0.4);
+      --widget-border-color: #3b82f6;
+      --widget-border-width: 2px;
+      --widget-border-radius: 12px;
+      --widget-glow-intensity: 10px;
+      --widget-scale: 1.0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #fff4f3;
+      color: var(--text);
+      overflow-x: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: var(--font);
+      font-size: 0.95rem;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    /* Core Header */
+    .app-header {
+      background-color: var(--bg-sidebar-light);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(112, 74, 68, 0.08);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-header);
+    }
+
+    .brand-title-icon {
+      font-size: 1.8rem;
+      filter: drop-shadow(0 2px 4px rgba(255, 165, 165, 0.5));
+    }
+
+    .brand-title-text h1 {
+      font-size: 1.85rem;
+      letter-spacing: 0.02em;
+      color: #704a44;
+      line-height: 1.1;
+    }
+
+    .brand-title-text sup {
+      font-size: 0.45em;
+      color: #ff5689;
+      margin-left: 2px;
+    }
+
+    .brand-title-text span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: block;
+      letter-spacing: 0.02em;
+      font-family: var(--font);
+      font-weight: 500;
+    }
+
+    .brand-title span.badge {
+      font-size: 0.75rem;
+      font-family: var(--font);
+      font-weight: 700;
+      background: linear-gradient(135deg, #ff7b91, #ffa5a5);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-primary {
+      background-color: var(--brand);
+      color: #522722;
+      border-color: #f79494;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--brand-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 165, 165, 0.4);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-card);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-card-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-success {
+      background-color: #e3fae8;
+      color: #2e7d32;
+      border-color: #c8e6c9;
+    }
+    .btn-success:hover {
+      background-color: #c8e6c9;
+      transform: translateY(-1px);
+    }
+
+    .btn-warning {
+      background-color: #fff3e0;
+      color: #ef6c00;
+      border-color: #ffe0b2;
+    }
+    .btn-warning:hover {
+      background-color: #ffe0b2;
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background-color: #ffebee;
+      color: #c62828;
+      border-color: #ffcdd2;
+    }
+    .btn-danger:hover {
+      background-color: #ffcdd2;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.75rem;
+    }
+
+    /* App Body layout */
+    .app-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Sidebar controls */
+    .sidebar {
+      width: 440px;
+      max-width: 440px;
+      background-color: var(--bg-sidebar-light);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .sidebar-tabs {
+      display: flex;
+      background-color: #fff9f8;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 14px 6px;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tab-btn.active {
+      color: #522722;
+      border-bottom-color: #eb6383;
+      background-color: rgba(255, 165, 165, 0.15);
+    }
+
+    .tab-content {
+      padding: 20px;
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .control-row {
+      margin-bottom: 14px;
+    }
+
+    .control-row:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    select, input[type="text"], input[type="number"], input[type="time"] {
+      width: 100%;
+      background-color: var(--bg-light);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus, input[type="text"]:focus, input[type="number"]:focus, input[type="time"]:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(255, 165, 165, 0.25);
+    }
+
+    /* Range containers */
+    .range-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: #eb6383;
+      background: #e8c4c1;
+      height: 6px;
+      border-radius: 3px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .range-val {
+      font-size: 0.78rem;
+      font-family: monospace;
+      color: var(--text-muted);
+      min-width: 44px;
+      text-align: right;
+      font-weight: bold;
+    }
+
+    /* Timer config card */
+    .timer-setup {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .timer-inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .timer-input-cell span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .quick-add-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .quick-add-btn {
+      padding: 8px 6px;
+      background-color: var(--bg-light);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-family: var(--font);
+      transition: all 0.2s;
+    }
+
+    .quick-add-btn:hover {
+      background-color: var(--brand);
+      color: #522722;
+    }
+
+    /* Toggle Switches */
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #e8c4c1;
+      border: 1px solid var(--border);
+      transition: .3s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: var(--text-muted);
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--brand);
+      border-color: #eb6383;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+      background-color: #522722;
+    }
+
+    /* Custom presets grid */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+      gap: 8px;
+    }
+
+    .theme-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      cursor: pointer;
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+
+    .theme-card:hover {
+      background-color: var(--bg-card-hover);
+      border-color: var(--text-muted);
+    }
+
+    /* Color Selection Box style */
+    .color-presets {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .color-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .color-circle:hover {
+      transform: scale(1.1);
+    }
+
+    .color-circle.active {
+      border-color: #eb6383;
+      box-shadow: 0 0 6px rgba(235, 99, 131, 0.7);
+    }
+
+    /* Main Workspace displaying the Live Preview Monitor */
+    .main-workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background-color: #12141a;
+      position: relative;
+    }
+
+    .workspace-toolbar {
+      background-color: var(--bg-sidebar-light);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 5;
+      flex-shrink: 0;
+    }
+
+    .toolbar-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Backdrop selector */
+    .bg-selector-grid {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .bg-option {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .bg-option:hover, .bg-custom-wrapper:hover { transform: scale(1.1); }
+    .bg-option.active, .bg-custom-wrapper.active { border-color: #eb6383; box-shadow: 0 0 6px rgba(235, 99, 131, 0.7); }
+
+    .bg-dark { background-color: #0c0d0f; }
+    .bg-greenscreen { background-color: #00b140; }
+
+    /* Screen Preview Canvas Frame */
+    .screen-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+      position: relative;
+      background-color: #fefbf7d9;
+    }
+
+    .virtual-screen {
+      width: 100%;
+      aspect-ratio: 16/9;
+      max-width: 980px;
+      background-color: #000;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .virtual-screen.bg-dark { background-color: #0c0d0f !important; }
+    .virtual-screen.bg-greenscreen { background-color: #00b140 !important; }
+
+
+
+    /* Screen Viewport covering the actual output widget */
+    .overlay-viewport {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    /* THE STREAM TIMER/CLOCK DISPLAY CARD */
+    .timer-widget {
+      font-family: var(--widget-font);
+      color: var(--widget-color);
+      background-color: var(--widget-bg);
+      border: var(--widget-border-width) solid var(--widget-border-color);
+      border-radius: var(--widget-border-radius);
+      padding: 20px 40px;
+      text-align: center;
+      box-shadow: 0 0 var(--widget-glow-intensity) var(--widget-border-color), 0 var(--widget-shadow-y, 8px) var(--widget-shadow-blur, 24px) rgba(0, 0, 0, var(--widget-shadow-opacity, 0.35));
+      transform: scale(var(--widget-scale));
+      transition: transform 0.1s ease, color 0.1s, border-color 0.1s, box-shadow 0.1s;
+      display: inline-block;
+      min-width: 320px;
+      pointer-events: auto;
+    }
+
+    /* Separators Style between Header/Digits and Digits/Footer */
+    .timer-widget.sep-solid .widget-header-text:not(:empty) {
+      border-bottom: 2px solid var(--widget-border-color);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .timer-widget.sep-solid .widget-footer-text:not(:empty) {
+      border-top: 2px solid var(--widget-border-color);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+
+    .timer-widget.sep-dotted .widget-header-text:not(:empty) {
+      border-bottom: 3px dotted var(--widget-border-color);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .timer-widget.sep-dotted .widget-footer-text:not(:empty) {
+      border-top: 3px dotted var(--widget-border-color);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+
+    .timer-widget.sep-double .widget-header-text:not(:empty) {
+      border-bottom: 4px double var(--widget-border-color);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .timer-widget.sep-double .widget-footer-text:not(:empty) {
+      border-top: 4px double var(--widget-border-color);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+
+    .widget-header-text {
+      font-size: 1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+      color: var(--widget-color);
+      filter: drop-shadow(0 0 2px var(--widget-border-color));
+    }
+
+    .widget-time-digits {
+      font-size: 3.5rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      text-shadow: 0 0 var(--widget-glow-intensity) var(--widget-color);
+    }
+
+    .widget-time-digits span.ampm {
+      font-size: 1.5rem;
+      margin-left: 8px;
+      text-transform: uppercase;
+    }
+
+    .widget-footer-text {
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-top: 6px;
+      letter-spacing: 0.05em;
+      color: var(--widget-color);
+      filter: drop-shadow(0 0 2px var(--widget-border-color));
+    }
+
+    /* Digit comparative animation structures */
+    .digit-char, .digit-separator {
+      display: inline-block;
+      position: relative;
+    }
+
+    /* Fade In/Out animation */
+    .digit-char.changed.anim-fade {
+      animation: digit-fade-anim 0.25s ease-out forwards;
+    }
+    @keyframes digit-fade-anim {
+      0% { opacity: 0; filter: blur(1.5px); transform: scale(0.9); }
+      100% { opacity: 1; filter: blur(0); transform: scale(1); }
+    }
+
+    /* Slide Up animation */
+    .digit-char.changed.anim-slide-up {
+      animation: digit-slide-up-anim 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    @keyframes digit-slide-up-anim {
+      0% { transform: translateY(10px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Slide Down animation */
+    .digit-char.changed.anim-slide-down {
+      animation: digit-slide-down-anim 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    @keyframes digit-slide-down-anim {
+      0% { transform: translateY(-10px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Zoom In/Out animation */
+    .digit-char.changed.anim-zoom {
+      animation: digit-zoom-anim 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    @keyframes digit-zoom-anim {
+      0% { transform: scale(1.3); opacity: 0; filter: brightness(1.3); }
+      100% { transform: scale(1); opacity: 1; filter: brightness(1); }
+    }
+
+    /* Vertical Split-Flip animation */
+    .digit-char.changed.anim-flip {
+      animation: digit-flip-anim 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      perspective: 200px;
+    }
+    @keyframes digit-flip-anim {
+      0% { transform: rotateX(-90deg); opacity: 0; filter: brightness(0.5); }
+      100% { transform: rotateX(0deg); opacity: 1; filter: brightness(1); }
+    }
+
+    /* Cyber Glitch Slide animation */
+    .digit-char.changed.anim-glitch {
+      animation: digit-glitch-anim 0.28s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+    @keyframes digit-glitch-anim {
+      0% { transform: skewX(-20deg) translateX(-10px); filter: brightness(2) contrast(1.5); opacity: 0; }
+      50% { transform: skewX(15deg) translateX(4px); filter: brightness(1.5); }
+      100% { transform: skewX(0deg) translateX(0); filter: brightness(1) contrast(1); opacity: 1; }
+    }
+
+    /* Mock Stream Backdrop */
+    .mock-stream-backdrop {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+      color: rgba(255, 255, 255, 0.12);
+      user-select: none;
+      z-index: 1;
+    }
+
+    .mock-stream-backdrop h4 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    /* OBS Mode Active Styles */
+    body.obs-mode {
+      background: transparent !important;
+    }
+
+    body.obs-mode .app-header,
+    body.obs-mode .sidebar,
+    body.obs-mode .workspace-toolbar {
+      display: none !important;
+    }
+
+    body.obs-mode .screen-container {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      width: 100vw;
+      height: 100vh;
+      padding: 0 !important;
+      margin: 0 !important;
+      background: transparent !important;
+      z-index: 9999;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.obs-mode .overlay-viewport {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 9999;
+      background: transparent !important;
+      display: flex !important;
+    }
+
+    body.obs-mode .virtual-screen {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      width: 100vw;
+      height: 100vh;
+      border: none !important;
+      border-radius: 0 !important;
+      background-color: transparent;
+      box-shadow: none !important;
+      max-width: none !important;
+      aspect-ratio: auto !important;
+    }
+
+    body.obs-mode .virtual-screen.bg-greenscreen {
+      background-color: #00b140 !important;
+    }
+
+    body.obs-mode .stream-guides {
+      display: none !important;
+    }
+
+    /* Floating Exit OBS Button */
+    .exit-obs-mode-btn {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      z-index: 100000;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    }
+
+    body.obs-mode:hover .exit-obs-mode-btn,
+    .exit-obs-mode-btn:focus-visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Floating toast indicator */
+    .obs-indicator-toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #fff9f8;
+      border: 1px solid var(--border);
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      z-index: 100000;
+      pointer-events: none;
+      animation: fadeInOutToast 5s forwards;
+    }
+
+    @keyframes fadeInOutToast {
+      0% { opacity: 0; transform: translate(-50%, -15px); }
+      10% { opacity: 1; transform: translate(-50%, 0); }
+      85% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -15px); pointer-events: none; }
+    }
+
+    /* Setup modal guide */
+    .setup-modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background-color: rgba(14, 17, 24, 0.85);
+      z-index: 99999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .setup-modal-card {
+      background-color: var(--bg-sidebar-light);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 620px;
+      width: 100%;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .setup-steps {
+      list-style-type: none;
+    }
+
+    .setup-steps li {
+      font-size: 0.84rem;
+      line-height: 1.45;
+      margin-bottom: 12px;
+      color: var(--text);
+      position: relative;
+      padding-left: 22px;
+    }
+
+    .setup-steps li::before {
+      content: "✦";
+      color: #eb6383;
+      font-weight: bold;
+      font-size: 1rem;
+      position: absolute;
+      left: 4px;
+      top: -1px;
+    }
+
+    .setup-steps strong {
+      color: var(--text-muted);
+    }
+
+    .setup-steps code {
+      background-color: #ffcdc960;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: var(--font);
+      font-size: 0.8em;
+      border: 1px solid var(--border);
+    }
+
+    /* Quick OBS Guide inside sidebar footer */
+    .setup-guide-container {
+      padding: 16px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-top: auto;
+    }
+
+    .setup-guide-container strong {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header" id="mainHeader">
+    <div class="brand-title">
+      <span class="brand-title-icon">⏱️</span>
+      <div class="brand-title-text">
+        <h1>This is a ~Clock and Timers~<sup>from myuu</sup></h1>
+        <span>A simple overlay clock, timer &amp; countdown</span>
+      </div>
+      <span class="badge">Ver 1</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="downloadAsHtml()" title="Download standalone HTML file">
+        <span>📥</span> Download .HTML
+      </button>
+      <button class="btn btn-secondary" onclick="toggleSetupModal()">
+        <span>⚙️</span> Setup Guide
+      </button>
+      <button class="btn btn-primary" onclick="enterObsMode()">
+        <span>🖥️</span> Enter OBS Overlay Mode
+      </button>
+    </div>
+  </header>
+
+  <!-- App Main Body -->
+  <div class="app-body">
+    <!-- Configurator sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-tabs">
+        <button class="tab-btn active" onclick="switchTab('timer')">
+          <span>⏲️</span> Timer
+        </button>
+        <button class="tab-btn" onclick="switchTab('clock')">
+          <span>🕒</span> Clock
+        </button>
+        <button class="tab-btn" onclick="switchTab('stopwatch')">
+          <span>⏱️</span> Stopwatch
+        </button>
+        <button class="tab-btn" onclick="switchTab('style')">
+          <span>🎨</span> Style
+        </button>
+      </div>
+
+      <!-- TIMER TAB CONTENT -->
+      <div class="tab-content active" id="timer-tab">
+        <div class="timer-setup">
+          <label style="margin-bottom: 10px;">Set Duration</label>
+          <div class="timer-inputs-grid">
+            <div class="timer-input-cell">
+              <input type="number" id="timer-h" min="0" max="99" value="0" onchange="resetTimerFromInputs()">
+              <span>Hours</span>
+            </div>
+            <div class="timer-input-cell">
+              <input type="number" id="timer-m" min="0" max="59" value="5" onchange="resetTimerFromInputs()">
+              <span>Mins</span>
+            </div>
+            <div class="timer-input-cell">
+              <input type="number" id="timer-s" min="0" max="59" value="0" onchange="resetTimerFromInputs()">
+              <span>Secs</span>
+            </div>
+          </div>
+          <div class="quick-add-grid">
+            <button class="quick-add-btn" onclick="adjustTimerDuration(60)">+1 Min</button>
+            <button class="quick-add-btn" onclick="adjustTimerDuration(300)">+5 Min</button>
+            <button class="quick-add-btn" onclick="adjustTimerDuration(600)">+10 Min</button>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 20px;">
+          <button class="btn btn-success" style="flex: 1;" id="timer-play-btn" onclick="toggleTimer()">
+            <span>▶️</span> Start
+          </button>
+          <button class="btn btn-secondary" style="flex: 1;" onclick="resetTimer()">
+            <span>🔄</span> Reset
+          </button>
+        </div>
+
+        <div class="control-row">
+          <label for="timerHeader">Header Text</label>
+          <input type="text" id="timerHeader" value="Starting in:" placeholder="e.g., Stream Starting" oninput="updateWidgetText()">
+        </div>
+
+        <div class="control-row">
+          <label for="timerFooter">Footer Text</label>
+          <input type="text" id="timerFooter" value="Stay tuned!" placeholder="e.g., Get ready!" oninput="updateWidgetText()">
+        </div>
+
+        <div class="control-row">
+          <label for="timerFinishedText">When Finished, Show:</label>
+          <input type="text" id="timerFinishedText" value="LIVE NOW!" oninput="updateWidgetText()">
+        </div>
+
+
+      </div>
+
+      <!-- CLOCK TAB CONTENT -->
+      <div class="tab-content" id="clock-tab">
+        <div class="control-row">
+          <label for="clockMode">Timezone Mode</label>
+          <select id="clockMode" onchange="updateClockSettings()">
+            <option value="local">Local System Time</option>
+            <option value="UTC">UTC (Coordinated Universal Time)</option>
+            <option value="America/New_York">New York (EST/EDT)</option>
+            <option value="America/Los_Angeles">Los Angeles (PST/PDT)</option>
+            <option value="Europe/London">London (GMT/BST)</option>
+            <option value="Asia/Tokyo">Tokyo (JST)</option>
+            <option value="Australia/Sydney">Sydney / Melbourne (AEST/AEDT)</option>
+            <option value="Pacific/Auckland">Auckland / Wellington (NZST/NZDT)</option>
+          </select>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>12-Hour Format</strong>
+            <div style="font-size: 0.75rem; color: var(--text-muted)">Show AM/PM indicators</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="clock12h" checked onchange="updateClockSettings()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Display Seconds</strong>
+            <div style="font-size: 0.75rem; color: var(--text-muted)">Toggle seconds visibility</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="clockSeconds" checked onchange="updateClockSettings()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Display Current Date</strong>
+            <div style="font-size: 0.75rem; color: var(--text-muted)">Add date below clock</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="clockDate" checked onchange="updateClockSettings()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="control-row" id="clockDateFormatRow" style="display: block;">
+          <label for="clockDateFormat">Date Format Pattern</label>
+          <select id="clockDateFormat" onchange="updateClockSettings()">
+            <option value="short" selected>Short Month (e.g., Oct 24, 2026)</option>
+            <option value="long">Full Month (e.g., October 24, 2026)</option>
+            <option value="dayMonth">Day Month Year (e.g., 24 Oct 2026)</option>
+            <option value="iso">ISO Date (e.g., 2026-10-24)</option>
+            <option value="slashedUS">US Slash (e.g., 10/24/2026)</option>
+            <option value="slashedEU">EU Slash (e.g., 24/10/2026)</option>
+            <option value="weekday">With Weekday (e.g., Sat, Oct 24, 2026)</option>
+          </select>
+        </div>
+
+        <div class="control-row">
+          <label for="clockHeader">Header Text</label>
+          <input type="text" id="clockHeader" value="Local Time" placeholder="e.g., Current Time" oninput="updateWidgetText()">
+        </div>
+      </div>
+
+      <!-- STOPWATCH TAB CONTENT -->
+      <div class="tab-content" id="stopwatch-tab">
+        <div style="display: flex; gap: 8px; margin-bottom: 20px;">
+          <button class="btn btn-success" style="flex: 1;" id="stopwatch-play-btn" onclick="toggleStopwatch()">
+            <span>▶️</span> Start
+          </button>
+          <button class="btn btn-secondary" style="flex: 1;" onclick="resetStopwatch()">
+            <span>🔄</span> Reset
+          </button>
+        </div>
+
+        <div class="control-row">
+          <label for="stopwatchHeader">Header Text</label>
+          <input type="text" id="stopwatchHeader" value="Stopwatch" oninput="updateWidgetText()">
+        </div>
+
+        <div class="control-row">
+          <label for="stopwatchFooter">Footer Text</label>
+          <input type="text" id="stopwatchFooter" value="Elapsed Time" oninput="updateWidgetText()">
+        </div>
+      </div>
+
+      <!-- STYLE TAB CONTENT -->
+      <div class="tab-content" id="style-tab">
+        <div class="control-row">
+          <label for="styleFont">Font Style</label>
+          <select id="styleFont" onchange="updateStyleSettings()">
+            <optgroup label="Readable Fonts">
+              <option value="'Inter', sans-serif">Modern Clean (Inter)</option>
+              <option value="'Nunito', sans-serif">Soft & Warm (Nunito)</option>
+            </optgroup>
+            <optgroup label="Cute Fonts">
+              <option value="'Quicksand', sans-serif" selected>Cute Rounded (Quicksand)</option>
+              <option value="'Fredoka', sans-serif">Playful Bubbly (Fredoka)</option>
+            </optgroup>
+            <optgroup label="Digital Fonts">
+              <option value="'Orbitron', monospace">Neon Sci-Fi (Orbitron)</option>
+              <option value="'Share Tech Mono', monospace">Digital LED (Tech Mono)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="control-row">
+          <label for="styleSeparator">Widget Separators Style</label>
+          <select id="styleSeparator" onchange="updateStyleSettings()">
+            <option value="none" selected>Off (Frameless)</option>
+            <option value="solid">Solid Line</option>
+            <option value="dotted">Dotted Seams</option>
+            <option value="double">Double Accent Bars</option>
+          </select>
+        </div>
+
+        <div class="control-row">
+          <label for="styleAnimation">Number Animation</label>
+          <select id="styleAnimation" onchange="updateStyleSettings()">
+            <option value="none">None (Instant Tick)</option>
+            <option value="fade" selected>Soft Fade In</option>
+            <option value="slide-up">Slide Up Transition</option>
+            <option value="slide-down">Slide Down Transition</option>
+            <option value="zoom">Zoom Bounce Effect</option>
+            <option value="flip">Vertical Split-Flip</option>
+            <option value="glitch">Cyber Glitch Slide</option>
+          </select>
+        </div>
+
+        <div class="control-row">
+          <label>Theme Color presets</label>
+          <div class="color-presets">
+            <span class="color-circle active" style="background-color: #3b82f6;" onclick="applyColorPreset('#3b82f6', this)"></span>
+            <span class="color-circle" style="background-color: #ec4899;" onclick="applyColorPreset('#ec4899', this)"></span>
+            <span class="color-circle" style="background-color: #ef4444;" onclick="applyColorPreset('#ef4444', this)"></span>
+            <span class="color-circle" style="background-color: #10b981;" onclick="applyColorPreset('#10b981', this)"></span>
+            <span class="color-circle" style="background-color: #f59e0b;" onclick="applyColorPreset('#f59e0b', this)"></span>
+            <span class="color-circle" style="background-color: #ffffff;" onclick="applyColorPreset('#ffffff', this)"></span>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center; margin-top: 10px;">
+            <input type="color" id="customColorPicker" value="#3b82f6" oninput="applyColorPreset(this.value)" style="width: 45px; height: 35px; cursor: pointer; border-radius: 4px; padding: 2px; border: 1px solid var(--border); background: none;">
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Custom Hex Color</span>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <label>Quick Preset Styles</label>
+          <div class="theme-grid">
+            <button class="theme-card" onclick="applyFullPreset('lavender')">Lavender</button>
+            <button class="theme-card" onclick="applyFullPreset('mint')">Minty Glow</button>
+            <button class="theme-card" onclick="applyFullPreset('honey')">Honey Gold</button>
+            <button class="theme-card" onclick="applyFullPreset('neon')">Neon Cyber</button>
+            <button class="theme-card" onclick="applyFullPreset('carbon')">Carbon Blue</button>
+          </div>
+        </div>
+
+        <div class="control-row" style="margin-top: 14px;">
+          <label for="styleScale">Widget Scale</label>
+          <div class="range-container">
+            <input type="range" id="styleScale" min="0.5" max="2.0" step="0.1" value="1.0" oninput="updateStyleSettings()">
+            <span class="range-val" id="styleScaleVal">1.0x</span>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <label for="styleGlow">Glow Intensity</label>
+          <div class="range-container">
+            <input type="range" id="styleGlow" min="0" max="30" step="2" value="10" oninput="updateStyleSettings()">
+            <span class="range-val" id="styleGlowVal">10px</span>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <label for="styleShadowY">Shadow Vertical Offset (Y)</label>
+          <div class="range-container">
+            <input type="range" id="styleShadowY" min="0" max="30" step="1" value="8" oninput="updateStyleSettings()">
+            <span class="range-val" id="styleShadowYVal">8px</span>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <label for="styleShadowBlur">Shadow Blur Radius</label>
+          <div class="range-container">
+            <input type="range" id="styleShadowBlur" min="0" max="50" step="1" value="24" oninput="updateStyleSettings()">
+            <span class="range-val" id="styleShadowBlurVal">24px</span>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <label for="styleShadowOpacity">Shadow Opacity</label>
+          <div class="range-container">
+            <input type="range" id="styleShadowOpacity" min="0" max="100" step="5" value="35" oninput="updateStyleSettings()">
+            <span class="range-val" id="styleShadowOpacityVal">35%</span>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <label for="styleBorder">Border Thickness</label>
+          <div class="range-container">
+            <input type="range" id="styleBorder" min="0" max="8" step="1" value="2" oninput="updateStyleSettings()">
+            <span class="range-val" id="styleBorderVal">2px</span>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <label for="styleBorderRadius">Border Rounding</label>
+          <div class="range-container">
+            <input type="range" id="styleBorderRadius" min="0" max="30" step="2" value="12" oninput="updateStyleSettings()">
+            <span class="range-val" id="styleBorderRadiusVal">12px</span>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <label for="styleBgColor">Box Background Color</label>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <input type="color" id="styleBgColor" value="#000000" oninput="updateStyleSettings()" style="width: 45px; height: 35px; cursor: pointer; border-radius: 4px; padding: 2px; border: 1px solid var(--border); background: none;">
+            <span style="font-size: 0.85rem; color: var(--text-muted); font-family: monospace;" id="styleBgColorHex">#000000</span>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <label for="styleBgOpacity">Backplate Transparency</label>
+          <div class="range-container">
+            <input type="range" id="styleBgOpacity" min="0" max="100" step="5" value="40" oninput="updateStyleSettings()">
+            <span class="range-val" id="styleBgOpacityVal">40%</span>
+          </div>
+        </div>
+      </div>
+
+     <!-- Quick OBS Guide inside sidebar -->
+      <div class="setup-guide-container">
+        <b>💡 Stream Setup Tip:</b><br><br>
+         <ul class="setup-steps">
+          <li>Adjust colors and re-order accounts.</li>
+          <li>Your settings are saved locally but I do recommend to just download the HTML.</li>
+          <li>Set screen backdrop to <b>Chroma Key</b> or <b>Other Color</b> before overlay capture.</li>
+			<br>
+		  <li>It should work for OBS Studio &amp; XSplit.</li>
+		  <li>But if it doesn't work, then let me know!</li>
+		  <li>I'll do more, if I got bored
+		</li>
+		</ul>
+		</div>
+    </aside>
+
+    <!-- Workspace Preview area -->
+    <main class="main-workspace">
+      <div class="workspace-toolbar">
+        <div class="toolbar-title">
+          <span>🖥️</span> Live Stream Screen Preview Area
+        </div>
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <span style="font-size: 0.78rem; color: var(--text-muted);">Backdrop:</span>
+          <div class="bg-selector-grid" style="display: flex; gap: 6px; align-items: center;">
+            <div class="bg-option bg-dark" title="Dark Room" onclick="changeScreenBg('dark')"></div>
+            <div class="bg-option bg-greenscreen active" title="Green Screen (Chroma)" onclick="changeScreenBg('greenscreen')"></div>
+            <div class="bg-custom-wrapper" id="bgCustomWrapper" style="position: relative; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border); overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease;" title="Custom Hex Background Color">
+              <input type="color" id="bgCustomColor" value="#00b140" oninput="changeScreenBg('custom', this.value)" style="position: absolute; width: 160%; height: 160%; cursor: pointer; border: none; padding: 0; background: none; outline: none;">
+            </div>
+            <span style="font-size: 0.75rem; color: var(--text-muted); font-family: monospace;" id="bgCustomHex">#00b140</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Screen container -->
+      <div class="screen-container" id="workspaceScreenContainer">
+        <div class="virtual-screen bg-greenscreen" id="previewMonitor">
+          <!-- Overlay Viewport containing the actual widget -->
+          <div class="overlay-viewport" id="overlayViewport">
+            <div class="timer-widget" id="timerWidget">
+              <div class="widget-header-text" id="widgetHeader">Starting in:</div>
+              <div class="widget-time-digits" id="widgetDigits">00:05:00</div>
+              <div class="widget-footer-text" id="widgetFooter">Stay tuned!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Exit overlay mode button (hover) -->
+  <button class="btn btn-primary exit-obs-mode-btn" onclick="exitObsMode()">
+    <span>🚪</span> Exit Overlay Mode (or Press ESC)
+  </button>
+
+  <!-- Setup modal guide -->
+  <div class="setup-modal-overlay" id="setupModal">
+    <div class="setup-modal-card">
+      <div style="padding: 18px 22px; border-bottom: 1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0; font-size:1.15rem; color:var(--text-muted); display:flex; align-items:center; gap:8px;">
+          <span>📐</span> Simple OBS Setup
+        </h2>
+        <button onclick="toggleSetupModal()" style="background:none; border:none; color:var(--text); font-size:1.5rem; cursor:pointer;">×</button>
+      </div>
+      <div style="padding: 20px 22px; overflow-y:auto; max-height: 70vh;">
+        <ol class="setup-steps">
+          <li>Personalize your overlay styles, colors, and scales, then click <code>📥 Download .HTML</code> in the header bar to save your custom-baked setup file.</li>
+          <li>In OBS Studio, navigate to your live scene. Under the <code>Sources</code> list, click the <code>+</code> icon and select <code>Browser</code>. Name it whatever you want.</li>
+          <li>Check the <code>"Local file"</code> checkbox in the OBS Browser Source settings, click <code>Browse</code>, and choose your downloaded HTML file.</li>
+          <li>Match it to your stream canvas size, or whatever size you want, and drag it wherever it fits best on screen. Leave the Custom CSS field blank.</li>
+          <li>Don't forget to Interact, click Enter Overlay Mode, and then add a Color or Chroma Key filter.</li>
+        </ol>
+        <div style="background-color: var(--bg-card); padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-size: 0.8rem; margin-top: 14px;">
+          <strong>💡 Pro Tip:</strong> <br><br>
+		  <ul class="setup-steps">
+			<li>Set the backplate transparency to 0% in style settings if you only want clean, glowing digital digits floating straight over your gameplay scene!</li>
+			<li>You can download separate HTML files for each feature so you don't get confused.</li>
+		  </ul>
+        </div>
+      </div>
+      <div style="padding: 14px 22px; border-top: 1px solid var(--border); display:flex; justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="toggleSetupModal()">Close Guide</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    // State values
+    let activeTab = 'timer'; // 'timer', 'clock', 'stopwatch'
+    let lastRenderedString = '';
+
+    function setDigitsHTML(newString) {
+      const widgetDigits = document.getElementById('widgetDigits');
+      if (!widgetDigits) return;
+
+      const anim = document.getElementById('styleAnimation') ? document.getElementById('styleAnimation').value : 'none';
+      
+      if (anim === 'none' || !lastRenderedString || lastRenderedString.length !== newString.length) {
+        // Render raw string
+        widgetDigits.textContent = newString;
+        lastRenderedString = newString;
+        return;
+      }
+
+      // Build comparative string character by character
+      let html = '';
+      for (let i = 0; i < newString.length; i++) {
+        const char = newString[i];
+        const oldChar = lastRenderedString[i];
+        
+        if (char === ':' || char === '.' || char === ' ') {
+          html += `<span class="digit-separator">${char}</span>`;
+        } else if (char === oldChar) {
+          html += `<span class="digit-char">${char}</span>`;
+        } else {
+          // It changed! Add the animation class
+          html += `<span class="digit-char changed anim-${anim}">${char}</span>`;
+        }
+      }
+
+      widgetDigits.innerHTML = html;
+      lastRenderedString = newString;
+    }
+    
+    // Timer state
+    let timerDuration = 300; // default 5 mins in seconds
+    let timerRemaining = 300;
+    let timerInterval = null;
+
+    // Stopwatch state
+    let stopwatchElapsed = 0; // in milliseconds
+    let stopwatchInterval = null;
+    let stopwatchLastTime = 0;
+
+    // Clock state timezone
+    let clockTimezone = 'local';
+    let clockInterval = null;
+
+    // Widget style state
+    let widgetStyle = {
+      font: "'Quicksand', sans-serif",
+      color: '#3b82f6',
+      bgOpacity: 40,
+      glow: 10,
+      border: 2,
+      borderRadius: 12,
+      scale: 1.0
+    };
+
+    // Toggle timer navigation tab
+    function switchTab(tabId) {
+      if (tabId === 'style') {
+        // Just show style content
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          if (btn.innerText.includes('Style')) btn.classList.add('active');
+          else btn.classList.remove('active');
+        });
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById('style-tab').classList.add('active');
+        return;
+      }
+
+      activeTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.innerText.toLowerCase().includes(tabId)) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.getElementById(`${tabId}-tab`).classList.add('active');
+
+      // Stop other operations to avoid clock/timer updates overlap
+      stopAllTickers();
+      
+      if (tabId === 'timer') {
+        resetTimer();
+      } else if (tabId === 'clock') {
+        startClock();
+      } else if (tabId === 'stopwatch') {
+        resetStopwatch();
+      }
+      
+      updateWidgetText();
+    }
+
+    function stopAllTickers() {
+      if (timerInterval) clearInterval(timerInterval);
+      if (clockInterval) clearInterval(clockInterval);
+      if (stopwatchInterval) clearInterval(stopwatchInterval);
+      timerInterval = null;
+      clockInterval = null;
+      stopwatchInterval = null;
+      
+      // Reset button states
+      document.getElementById('timer-play-btn').innerHTML = '<span>▶️</span> Start';
+      document.getElementById('timer-play-btn').className = 'btn btn-success';
+      document.getElementById('stopwatch-play-btn').innerHTML = '<span>▶️</span> Start';
+      document.getElementById('stopwatch-play-btn').className = 'btn btn-success';
+    }
+
+    // Helper: format time strings
+    function formatTimeDigits(secs) {
+      const h = Math.floor(secs / 3600);
+      const m = Math.floor((secs % 3600) / 60);
+      const s = secs % 60;
+      return [
+        h.toString().padStart(2, '0'),
+        m.toString().padStart(2, '0'),
+        s.toString().padStart(2, '0')
+      ].join(':');
+    }
+
+    // ==========================================
+    // TIMER MODE MECHANICS
+    // ==========================================
+    function resetTimerFromInputs() {
+      const h = parseInt(document.getElementById('timer-h').value) || 0;
+      const m = parseInt(document.getElementById('timer-m').value) || 0;
+      const s = parseInt(document.getElementById('timer-s').value) || 0;
+      timerDuration = (h * 3600) + (m * 60) + s;
+      resetTimer();
+    }
+
+    function resetTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      
+      timerRemaining = timerDuration;
+      
+      document.getElementById('timer-play-btn').innerHTML = '<span>▶️</span> Start';
+      document.getElementById('timer-play-btn').className = 'btn btn-success';
+      updateTimerDigits();
+      updateWidgetText();
+    }
+
+    // Toggle cycle play/pause
+    function toggleTimer() {
+      const btn = document.getElementById('timer-play-btn');
+      if (timerInterval) {
+        // Pause
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.innerHTML = '<span>▶️</span> Resume';
+        btn.className = 'btn btn-success';
+      } else {
+        // Play
+        if (timerRemaining <= 0) {
+          timerRemaining = timerDuration;
+        }
+        btn.innerHTML = '<span>⏸️</span> Pause';
+        btn.className = 'btn btn-warning';
+        timerInterval = setInterval(tickTimer, 1000);
+      }
+    }
+
+    function tickTimer() {
+      if (timerRemaining > 0) {
+        timerRemaining--;
+        updateTimerDigits();
+      } else {
+        finishTimer();
+      }
+    }
+
+    function finishTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timer-play-btn').innerHTML = '<span>▶️</span> Start';
+      document.getElementById('timer-play-btn').className = 'btn btn-success';
+      
+      // Show complete state
+      const finText = document.getElementById('timerFinishedText').value;
+      document.getElementById('widgetDigits').textContent = finText;
+    }
+
+    function updateTimerDigits() {
+      setDigitsHTML(formatTimeDigits(timerRemaining));
+    }
+
+    function adjustTimerDuration(amount) {
+      // Add or remove seconds on the fly
+      if (timerInterval) {
+        timerRemaining = Math.max(0, timerRemaining + amount);
+        updateTimerDigits();
+      } else {
+        timerDuration = Math.max(0, timerDuration + amount);
+        resetTimer();
+      }
+    }
+
+    // ==========================================
+    // CLOCK MODE MECHANICS
+    // ==========================================
+    function startClock() {
+      if (clockInterval) clearInterval(clockInterval);
+      updateClockDisplay();
+      clockInterval = setInterval(updateClockDisplay, 250);
+    }
+
+    function updateClockSettings() {
+      clockTimezone = document.getElementById('clockMode').value;
+      if (activeTab === 'clock') {
+        startClock();
+      }
+    }
+
+    function updateClockDisplay() {
+      if (activeTab !== 'clock') return;
+
+      const dateObj = new Date();
+      let options = {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: document.getElementById('clock12h').checked
+      };
+
+      if (clockTimezone !== 'local') {
+        options.timeZone = clockTimezone;
+      }
+
+      // Format current time
+      try {
+        const formatter = new Intl.DateTimeFormat('en-US', options);
+        let timeStr = formatter.format(dateObj);
+        
+        // Hide seconds if toggled off
+        if (!document.getElementById('clockSeconds').checked) {
+          // Removes seconds from both 12h and 24h outputs safely
+          timeStr = timeStr.replace(/:(\d{2}) (?=[AP]M)/i, '').replace(/:(\d{2})$/, '');
+        }
+        
+        // Remove space before AM/PM entirely
+        timeStr = timeStr.replace(/\s(?=[AP]M)/i, '');
+
+        setDigitsHTML(timeStr);
+      } catch (err) {
+        let errStr = dateObj.toLocaleTimeString();
+        errStr = errStr.replace(/\s(?=[AP]M)/i, '');
+        setDigitsHTML(errStr);
+      }
+
+      // Format Date if checked
+      if (document.getElementById('clockDate').checked) {
+        document.getElementById('clockDateFormatRow').style.display = 'block';
+        
+        const formatVal = document.getElementById('clockDateFormat').value;
+        let dateStr = '';
+        
+        // Define dateOptions depending on format choice
+        let dateOptions = {};
+        if (clockTimezone !== 'local') dateOptions.timeZone = clockTimezone;
+
+        try {
+          if (formatVal === 'short') {
+            dateOptions = { ...dateOptions, month: 'short', day: 'numeric', year: 'numeric' };
+            dateStr = new Intl.DateTimeFormat('en-US', dateOptions).format(dateObj);
+          } else if (formatVal === 'long') {
+            dateOptions = { ...dateOptions, month: 'long', day: 'numeric', year: 'numeric' };
+            dateStr = new Intl.DateTimeFormat('en-US', dateOptions).format(dateObj);
+          } else if (formatVal === 'dayMonth') {
+            dateOptions = { ...dateOptions, day: 'numeric', month: 'short', year: 'numeric' };
+            dateStr = new Intl.DateTimeFormat('en-GB', dateOptions).format(dateObj);
+          } else if (formatVal === 'iso') {
+            let yr = dateObj.getFullYear();
+            let mo = String(dateObj.getMonth() + 1).padStart(2, '0');
+            let dy = String(dateObj.getDate()).padStart(2, '0');
+            
+            if (clockTimezone !== 'local') {
+              const partFormatter = new Intl.DateTimeFormat('en-US', {
+                timeZone: clockTimezone,
+                year: 'numeric', month: '2-digit', day: '2-digit'
+              });
+              const parts = partFormatter.formatToParts(dateObj);
+              const partMap = {};
+              parts.forEach(p => partMap[p.type] = p.value);
+              yr = partMap.year;
+              mo = partMap.month;
+              dy = partMap.day;
+            }
+            dateStr = `${yr}-${mo}-${dy}`;
+          } else if (formatVal === 'slashedUS') {
+            dateOptions = { ...dateOptions, month: '2-digit', day: '2-digit', year: 'numeric' };
+            dateStr = new Intl.DateTimeFormat('en-US', dateOptions).format(dateObj);
+          } else if (formatVal === 'slashedEU') {
+            dateOptions = { ...dateOptions, day: '2-digit', month: '2-digit', year: 'numeric' };
+            dateStr = new Intl.DateTimeFormat('en-GB', dateOptions).format(dateObj);
+          } else if (formatVal === 'weekday') {
+            dateOptions = { ...dateOptions, weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+            dateStr = new Intl.DateTimeFormat('en-US', dateOptions).format(dateObj);
+          }
+          
+          document.getElementById('widgetFooter').textContent = dateStr;
+        } catch (e) {
+          document.getElementById('widgetFooter').textContent = dateObj.toLocaleDateString();
+        }
+      } else {
+        document.getElementById('clockDateFormatRow').style.display = 'none';
+        document.getElementById('widgetFooter').textContent = '';
+      }
+    }
+
+    // ==========================================
+    // STOPWATCH MODE MECHANICS
+    // ==========================================
+    function resetStopwatch() {
+      if (stopwatchInterval) {
+        clearInterval(stopwatchInterval);
+        stopwatchInterval = null;
+      }
+      stopwatchElapsed = 0;
+      document.getElementById('stopwatch-play-btn').innerHTML = '<span>▶️</span> Start';
+      document.getElementById('stopwatch-play-btn').className = 'btn btn-success';
+      updateStopwatchDisplay();
+      updateWidgetText();
+    }
+
+    function toggleStopwatch() {
+      const btn = document.getElementById('stopwatch-play-btn');
+      if (stopwatchInterval) {
+        // Pause
+        clearInterval(stopwatchInterval);
+        stopwatchInterval = null;
+        btn.innerHTML = '<span>▶️</span> Resume';
+        btn.className = 'btn btn-success';
+      } else {
+        // Start/Play
+        stopwatchLastTime = performance.now();
+        btn.innerHTML = '<span>⏸️</span> Pause';
+        btn.className = 'btn btn-warning';
+        stopwatchInterval = setInterval(tickStopwatch, 45); // fast refresh rate for hundredths of seconds
+      }
+    }
+
+    function tickStopwatch() {
+      const now = performance.now();
+      const dt = now - stopwatchLastTime;
+      stopwatchElapsed += dt;
+      stopwatchLastTime = now;
+      updateStopwatchDisplay();
+    }
+
+    function updateStopwatchDisplay() {
+      const totalSecs = Math.floor(stopwatchElapsed / 1000);
+      const ms = Math.floor((stopwatchElapsed % 1000) / 10); // hundredths
+      
+      const h = Math.floor(totalSecs / 3600);
+      const m = Math.floor((totalSecs % 3600) / 60);
+      const s = totalSecs % 60;
+
+      const digitStr = [
+        h.toString().padStart(2, '0'),
+        m.toString().padStart(2, '0'),
+        s.toString().padStart(2, '0')
+      ].join(':') + '.' + ms.toString().padStart(2, '0');
+
+      setDigitsHTML(digitStr);
+    }
+
+    // ==========================================
+    // TEXT CONFIGURATIONS UPDATE
+    // ==========================================
+    function updateWidgetText() {
+      const headerEl = document.getElementById('widgetHeader');
+      const footerEl = document.getElementById('widgetFooter');
+
+      if (activeTab === 'timer') {
+        headerEl.textContent = document.getElementById('timerHeader').value;
+        // Only show footer if timer is not yet finished
+        if (timerRemaining > 0) {
+          footerEl.textContent = document.getElementById('timerFooter').value;
+        }
+      } else if (activeTab === 'clock') {
+        headerEl.textContent = document.getElementById('clockHeader').value;
+        // Footer is maintained dynamically inside updateClockDisplay
+      } else if (activeTab === 'stopwatch') {
+        headerEl.textContent = document.getElementById('stopwatchHeader').value;
+        footerEl.textContent = document.getElementById('stopwatchFooter').value;
+      }
+    }
+
+    // ==========================================
+    // STYLING CONFIGURATIONS
+    // ==========================================
+    function applyColorPreset(colorHex, targetEl = null) {
+      widgetStyle.color = colorHex;
+      document.getElementById('customColorPicker').value = colorHex;
+      
+      if (targetEl) {
+        document.querySelectorAll('.color-circle').forEach(c => c.classList.remove('active'));
+        targetEl.classList.add('active');
+      }
+      updateStyleSettings();
+    }
+
+    function applyFullPreset(presetName) {
+      if (presetName === 'lavender') {
+        document.getElementById('styleFont').value = "'Quicksand', sans-serif";
+        applyColorPreset('#a78bfa');
+        document.getElementById('styleGlow').value = 14;
+        document.getElementById('styleBgOpacity').value = 30;
+        document.getElementById('styleBorderRadius').value = 16;
+        document.getElementById('styleBorder').value = 2;
+        document.getElementById('styleScale').value = 1.0;
+        
+        document.getElementById('styleShadowY').value = 8;
+        document.getElementById('styleShadowBlur').value = 24;
+        document.getElementById('styleShadowOpacity').value = 30;
+      } else if (presetName === 'mint') {
+        document.getElementById('styleFont').value = "'Fredoka', sans-serif";
+        applyColorPreset('#34d399');
+        document.getElementById('styleGlow').value = 12;
+        document.getElementById('styleBgOpacity').value = 45;
+        document.getElementById('styleBorderRadius').value = 20;
+        document.getElementById('styleBorder').value = 2;
+        document.getElementById('styleScale').value = 1.0;
+        
+        document.getElementById('styleShadowY').value = 10;
+        document.getElementById('styleShadowBlur').value = 30;
+        document.getElementById('styleShadowOpacity').value = 45;
+      } else if (presetName === 'honey') {
+        document.getElementById('styleFont').value = "'Quicksand', sans-serif";
+        applyColorPreset('#fbbf24');
+        document.getElementById('styleGlow').value = 10;
+        document.getElementById('styleBgOpacity').value = 25;
+        document.getElementById('styleBorderRadius').value = 12;
+        document.getElementById('styleBorder').value = 2;
+        document.getElementById('styleScale').value = 1.0;
+        
+        document.getElementById('styleShadowY').value = 6;
+        document.getElementById('styleShadowBlur').value = 18;
+        document.getElementById('styleShadowOpacity').value = 25;
+      } else if (presetName === 'neon') {
+        document.getElementById('styleFont').value = "'Orbitron', monospace";
+        applyColorPreset('#ff007f');
+        document.getElementById('styleGlow').value = 22;
+        document.getElementById('styleBgOpacity').value = 15;
+        document.getElementById('styleBorderRadius').value = 8;
+        document.getElementById('styleBorder').value = 2;
+        document.getElementById('styleScale').value = 1.0;
+        
+        document.getElementById('styleShadowY').value = 0;
+        document.getElementById('styleShadowBlur').value = 15;
+        document.getElementById('styleShadowOpacity').value = 20;
+      } else if (presetName === 'carbon') {
+        document.getElementById('styleFont').value = "'Share Tech Mono', monospace";
+        applyColorPreset('#3b82f6');
+        document.getElementById('styleGlow').value = 6;
+        document.getElementById('styleBgOpacity').value = 80;
+        document.getElementById('styleBorderRadius').value = 12;
+        document.getElementById('styleBorder').value = 2;
+        document.getElementById('styleScale').value = 1.0;
+        
+        document.getElementById('styleShadowY').value = 12;
+        document.getElementById('styleShadowBlur').value = 35;
+        document.getElementById('styleShadowOpacity').value = 80;
+      }
+      
+      // Update individual slider input displays
+      if (presetName === 'neon') {
+        document.getElementById('styleScale').value = 1.0;
+        document.getElementById('styleGlow').value = 22;
+        document.getElementById('styleBorder').value = 2;
+        document.getElementById('styleBorderRadius').value = 8;
+        document.getElementById('styleBgOpacity').value = 15;
+      } else if (presetName === 'carbon') {
+        document.getElementById('styleScale').value = 1.0;
+        document.getElementById('styleGlow').value = 6;
+        document.getElementById('styleBorder').value = 2;
+        document.getElementById('styleBorderRadius').value = 12;
+        document.getElementById('styleBgOpacity').value = 80;
+      } else {
+        document.getElementById('styleScale').value = 1.0;
+        document.getElementById('styleGlow').value = (presetName === 'lavender' ? 14 : presetName === 'mint' ? 12 : 10);
+        document.getElementById('styleBorder').value = 2;
+        document.getElementById('styleBorderRadius').value = (presetName === 'lavender' ? 16 : presetName === 'mint' ? 20 : 12);
+        document.getElementById('styleBgOpacity').value = (presetName === 'lavender' ? 30 : presetName === 'mint' ? 45 : 25);
+      }
+      
+      updateStyleSettings();
+    }
+
+    function hexToRgb(hex) {
+      const shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
+      hex = hex.replace(shorthandRegex, (m, r, g, b) => r + r + g + g + b + b);
+      const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return result ? {
+        r: parseInt(result[1], 16),
+        g: parseInt(result[2], 16),
+        b: parseInt(result[3], 16)
+      } : { r: 0, g: 0, b: 0 };
+    }
+
+    function updateStyleSettings() {
+      // Pull inputs
+      const font = document.getElementById('styleFont').value;
+      const scale = document.getElementById('styleScale').value;
+      const glow = document.getElementById('styleGlow').value;
+      const border = document.getElementById('styleBorder').value;
+      const borderRadius = document.getElementById('styleBorderRadius').value;
+      const bgOpacity = document.getElementById('styleBgOpacity').value;
+      const bgColorHex = document.getElementById('styleBgColor').value;
+      
+      const shadowY = document.getElementById('styleShadowY').value;
+      const shadowBlur = document.getElementById('styleShadowBlur').value;
+      const shadowOpacity = document.getElementById('styleShadowOpacity').value;
+
+      // Update scale, opacity, and color label displays
+      document.getElementById('styleScaleVal').textContent = scale + 'x';
+      document.getElementById('styleGlowVal').textContent = glow + 'px';
+      document.getElementById('styleBorderVal').textContent = border + 'px';
+      document.getElementById('styleBorderRadiusVal').textContent = borderRadius + 'px';
+      document.getElementById('styleBgOpacityVal').textContent = bgOpacity + '%';
+      document.getElementById('styleBgColorHex').textContent = bgColorHex;
+      
+      document.getElementById('styleShadowYVal').textContent = shadowY + 'px';
+      document.getElementById('styleShadowBlurVal').textContent = shadowBlur + 'px';
+      document.getElementById('styleShadowOpacityVal').textContent = shadowOpacity + '%';
+
+      // Update state
+      widgetStyle.font = font;
+      widgetStyle.scale = scale;
+      widgetStyle.glow = glow;
+      widgetStyle.border = border;
+      widgetStyle.borderRadius = borderRadius;
+      widgetStyle.bgOpacity = bgOpacity;
+      widgetStyle.bgColor = bgColorHex;
+      widgetStyle.shadowY = shadowY;
+      widgetStyle.shadowBlur = shadowBlur;
+      widgetStyle.shadowOpacity = shadowOpacity;
+
+      // Parse hex background to rgb to support smooth translucent layers
+      const rgb = hexToRgb(bgColorHex);
+
+      // Apply style attributes directly to widget DOM element
+      const widget = document.getElementById('timerWidget');
+      widget.style.setProperty('--widget-font', font);
+      widget.style.setProperty('--widget-color', widgetStyle.color);
+      widget.style.setProperty('--widget-scale', scale);
+      widget.style.setProperty('--widget-glow-intensity', glow + 'px');
+      widget.style.setProperty('--widget-border-width', border + 'px');
+      widget.style.setProperty('--widget-border-radius', borderRadius + 'px');
+      widget.style.setProperty('--widget-border-color', widgetStyle.color);
+      widget.style.setProperty('--widget-bg', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${bgOpacity / 100})`);
+      
+      widget.style.setProperty('--widget-shadow-y', shadowY + 'px');
+      widget.style.setProperty('--widget-shadow-blur', shadowBlur + 'px');
+      widget.style.setProperty('--widget-shadow-opacity', shadowOpacity / 100);
+
+      // Apply dynamic separators class styles
+      const separatorStyle = document.getElementById('styleSeparator').value;
+      widget.classList.remove('sep-solid', 'sep-dotted', 'sep-double');
+      if (separatorStyle !== 'none') {
+        widget.classList.add(`sep-${separatorStyle}`);
+      }
+    }
+
+    // Preview backgrounds toggling
+    function changeScreenBg(mode, customHex = null) {
+      const monitor = document.getElementById('previewMonitor');
+      monitor.className = 'virtual-screen';
+      monitor.style.backgroundColor = ''; // Clear inline background style
+
+      document.querySelectorAll('.bg-option, .bg-custom-wrapper').forEach(el => el.classList.remove('active'));
+
+      if (mode === 'dark') {
+        monitor.classList.add('bg-dark');
+        document.querySelector('.bg-option.bg-dark').classList.add('active');
+      } else if (mode === 'greenscreen') {
+        monitor.classList.add('bg-greenscreen');
+        document.querySelector('.bg-option.bg-greenscreen').classList.add('active');
+      } else if (mode === 'custom') {
+        document.getElementById('bgCustomWrapper').classList.add('active');
+        monitor.style.backgroundColor = customHex;
+        document.getElementById('bgCustomHex').textContent = customHex;
+      }
+    }
+
+
+
+    // Help Dialog toggle
+    function toggleSetupModal() {
+      const modal = document.getElementById('setupModal');
+      const cur = modal.style.display;
+      modal.style.display = cur === 'flex' ? 'none' : 'flex';
+    }
+
+    // OBS Canvas view trigger
+    function enterObsMode() {
+      document.body.classList.add('obs-mode');
+      
+      const toast = document.createElement('div');
+      toast.className = 'obs-indicator-toast';
+      toast.id = 'obsModeToast';
+      toast.innerHTML = `
+        <span>💡</span>
+        <span>OBS Mode Active. Press <strong>ESC</strong> or hover the bottom to reveal settings dashboard.</span>
+      `;
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        if (toast) toast.remove();
+      }, 6000);
+    }
+
+    function exitObsMode() {
+      document.body.classList.remove('obs-mode');
+      const toast = document.getElementById('obsModeToast');
+      if (toast) toast.remove();
+    }
+
+    // Download standalone HTML file with current state baked in
+    function downloadAsHtml() {
+      const docContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([docContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'clock-timer_overlay.html';
+      document.body.appendChild(a);
+      a.click();
+
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 100);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        exitObsMode();
+      }
+    });
+
+
+
+    // Startup Init
+    window.addEventListener('DOMContentLoaded', () => {
+      resetTimer();
+      updateStyleSettings();
+    });
+  </script>
+</body>
+</html>
