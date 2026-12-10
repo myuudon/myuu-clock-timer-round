@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>A Timer & Clock Overlay - from myuu</title>
+  <title>A Timer &amp; Clock Overlay - from myuu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link href="https://fonts.googleapis.com/css2?family=Chewy&amp;family=Fredoka:wght@300..700&amp;family=Google+Sans+Code:ital,wght@0,400..700;1,400..700&amp;family=Inter:wght@300..800&amp;family=Noto+Sans+JP:wght@400;700&amp;family=Nunito:wght@300..900&amp;family=Orbitron:wght@400..900&amp;family=Quicksand:wght@300..700&amp;family=Share+Tech+Mono&amp;family=Sniglet:wght@400;800&amp;display=swap" rel="stylesheet">
@@ -560,8 +560,6 @@
     .virtual-screen.bg-dark { background-color: #0c0d0f !important; }
     .virtual-screen.bg-greenscreen { background-color: #00b140 !important; }
 
-
-
     /* Screen Viewport covering the actual output widget */
     .overlay-viewport {
       position: absolute;
@@ -939,10 +937,10 @@
         <h1>This is a ~Clock and Timers~<sup>from myuu</sup></h1>
         <span>A simple overlay clock, timer &amp; countdown</span>
       </div>
-      <span class="badge">Ver 1</span>
+      <span class="badge">Ver 1.2</span>
     </div>
     <div class="header-actions">
-      <button class="btn btn-secondary" onclick="downloadAsHtml()" title="Download standalone HTML file">
+      <button class="btn btn-secondary" onclick="downloadAsHtml()" title="Download standalone HTML file with baked-in settings">
         <span>📥</span> Download .HTML
       </button>
       <button class="btn btn-secondary" onclick="toggleSetupModal()">
@@ -959,16 +957,16 @@
     <!-- Configurator sidebar -->
     <aside class="sidebar">
       <div class="sidebar-tabs">
-        <button class="tab-btn active" onclick="switchTab('timer')">
+        <button class="tab-btn active" id="tab-timer-btn" onclick="switchTab('timer')">
           <span>⏲️</span> Timer
         </button>
-        <button class="tab-btn" onclick="switchTab('clock')">
+        <button class="tab-btn" id="tab-clock-btn" onclick="switchTab('clock')">
           <span>🕒</span> Clock
         </button>
-        <button class="tab-btn" onclick="switchTab('stopwatch')">
+        <button class="tab-btn" id="tab-stopwatch-btn" onclick="switchTab('stopwatch')">
           <span>⏱️</span> Stopwatch
         </button>
-        <button class="tab-btn" onclick="switchTab('style')">
+        <button class="tab-btn" id="tab-style-btn" onclick="switchTab('style')">
           <span>🎨</span> Style
         </button>
       </div>
@@ -999,9 +997,7 @@
         </div>
 
         <div style="display: flex; gap: 8px; margin-bottom: 20px;">
-          <button class="btn btn-success" style="flex: 1;" id="timer-play-btn" onclick="toggleTimer()">
-            <span>▶️</span> Start
-          </button>
+          <button class="btn btn-success" style="flex: 1;" id="timer-play-btn" onclick="toggleTimer()"><span>▶️</span> Start</button>
           <button class="btn btn-secondary" style="flex: 1;" onclick="resetTimer()">
             <span>🔄</span> Reset
           </button>
@@ -1021,8 +1017,6 @@
           <label for="timerFinishedText">When Finished, Show:</label>
           <input type="text" id="timerFinishedText" value="LIVE NOW!" oninput="updateWidgetText()">
         </div>
-
-
       </div>
 
       <!-- CLOCK TAB CONTENT -->
@@ -1047,7 +1041,7 @@
             <div style="font-size: 0.75rem; color: var(--text-muted)">Show AM/PM indicators</div>
           </div>
           <label class="switch">
-            <input type="checkbox" id="clock12h" checked onchange="updateClockSettings()">
+            <input type="checkbox" id="clock12h" checked="" onchange="updateClockSettings()">
             <span class="slider"></span>
           </label>
         </div>
@@ -1058,7 +1052,7 @@
             <div style="font-size: 0.75rem; color: var(--text-muted)">Toggle seconds visibility</div>
           </div>
           <label class="switch">
-            <input type="checkbox" id="clockSeconds" checked onchange="updateClockSettings()">
+            <input type="checkbox" id="clockSeconds" checked="" onchange="updateClockSettings()">
             <span class="slider"></span>
           </label>
         </div>
@@ -1069,7 +1063,7 @@
             <div style="font-size: 0.75rem; color: var(--text-muted)">Add date below clock</div>
           </div>
           <label class="switch">
-            <input type="checkbox" id="clockDate" checked onchange="updateClockSettings()">
+            <input type="checkbox" id="clockDate" checked="" onchange="updateClockSettings()">
             <span class="slider"></span>
           </label>
         </div>
@@ -1077,7 +1071,7 @@
         <div class="control-row" id="clockDateFormatRow" style="display: block;">
           <label for="clockDateFormat">Date Format Pattern</label>
           <select id="clockDateFormat" onchange="updateClockSettings()">
-            <option value="short" selected>Short Month (e.g., Oct 24, 2026)</option>
+            <option value="short" selected="">Short Month (e.g., Oct 24, 2026)</option>
             <option value="long">Full Month (e.g., October 24, 2026)</option>
             <option value="dayMonth">Day Month Year (e.g., 24 Oct 2026)</option>
             <option value="iso">ISO Date (e.g., 2026-10-24)</option>
@@ -1122,10 +1116,10 @@
           <select id="styleFont" onchange="updateStyleSettings()">
             <optgroup label="Readable Fonts">
               <option value="'Inter', sans-serif">Modern Clean (Inter)</option>
-              <option value="'Nunito', sans-serif">Soft & Warm (Nunito)</option>
+              <option value="'Nunito', sans-serif">Soft &amp; Warm (Nunito)</option>
             </optgroup>
             <optgroup label="Cute Fonts">
-              <option value="'Quicksand', sans-serif" selected>Cute Rounded (Quicksand)</option>
+              <option value="'Quicksand', sans-serif" selected="">Cute Rounded (Quicksand)</option>
               <option value="'Fredoka', sans-serif">Playful Bubbly (Fredoka)</option>
             </optgroup>
             <optgroup label="Digital Fonts">
@@ -1138,7 +1132,7 @@
         <div class="control-row">
           <label for="styleSeparator">Widget Separators Style</label>
           <select id="styleSeparator" onchange="updateStyleSettings()">
-            <option value="none" selected>Off (Frameless)</option>
+            <option value="none" selected="">Off (Frameless)</option>
             <option value="solid">Solid Line</option>
             <option value="dotted">Dotted Seams</option>
             <option value="double">Double Accent Bars</option>
@@ -1149,7 +1143,7 @@
           <label for="styleAnimation">Number Animation</label>
           <select id="styleAnimation" onchange="updateStyleSettings()">
             <option value="none">None (Instant Tick)</option>
-            <option value="fade" selected>Soft Fade In</option>
+            <option value="fade" selected="">Soft Fade In</option>
             <option value="slide-up">Slide Up Transition</option>
             <option value="slide-down">Slide Down Transition</option>
             <option value="zoom">Zoom Bounce Effect</option>
@@ -1189,7 +1183,7 @@
           <label for="styleScale">Widget Scale</label>
           <div class="range-container">
             <input type="range" id="styleScale" min="0.5" max="2.0" step="0.1" value="1.0" oninput="updateStyleSettings()">
-            <span class="range-val" id="styleScaleVal">1.0x</span>
+            <span class="range-val" id="styleScaleVal">1x</span>
           </div>
         </div>
 
@@ -1262,16 +1256,12 @@
       <div class="setup-guide-container">
         <b>💡 Stream Setup Tip:</b><br><br>
          <ul class="setup-steps">
-          <li>Adjust colors and re-order accounts.</li>
-          <li>Your settings are saved locally but I do recommend to just download the HTML.</li>
-          <li>Set screen backdrop to <b>Chroma Key</b> or <b>Other Color</b> before overlay capture.</li>
-			<br>
-		  <li>It should work for OBS Studio &amp; XSplit.</li>
-		  <li>But if it doesn't work, then let me know!</li>
-		  <li>I'll do more, if I got bored
-		</li>
+          <li>Adjust colors and layouts inside the Style tab.</li>
+          <li>Settings are automatically saved locally or baked directly into your downloaded HTML file!</li>
+          <li>Set screen backdrop to <strong>Chroma Key</strong> or <strong>Green Screen</strong> before capturing.</li>
+		  <li>Works perfectly for OBS Studio, Streamlabs, &amp; XSplit.</li>
 		</ul>
-		</div>
+	  </div>
     </aside>
 
     <!-- Workspace Preview area -->
@@ -1298,7 +1288,7 @@
         <div class="virtual-screen bg-greenscreen" id="previewMonitor">
           <!-- Overlay Viewport containing the actual widget -->
           <div class="overlay-viewport" id="overlayViewport">
-            <div class="timer-widget" id="timerWidget">
+            <div class="timer-widget" id="timerWidget" style="--widget-font: 'Quicksand', sans-serif; --widget-color: #3b82f6; --widget-scale: 1; --widget-glow-intensity: 10px; --widget-border-width: 2px; --widget-border-radius: 12px; --widget-border-color: #3b82f6; --widget-bg: rgba(0, 0, 0, 0.4); --widget-shadow-y: 8px; --widget-shadow-blur: 24px; --widget-shadow-opacity: 0.35;">
               <div class="widget-header-text" id="widgetHeader">Starting in:</div>
               <div class="widget-time-digits" id="widgetDigits">00:05:00</div>
               <div class="widget-footer-text" id="widgetFooter">Stay tuned!</div>
@@ -1345,74 +1335,165 @@
     </div>
   </div>
 
+  <!-- Embedded Initial State for Standalone OBS File -->
+  <script id="embeddedState" type="application/json">{}</script>
 
   <script>
-    // State values
-    let activeTab = 'timer'; // 'timer', 'clock', 'stopwatch'
-    let lastRenderedString = '';
+    // Unified Application State - WILL BE BAKED AUTOMATICALLY ON DOWNLOAD
+    let state = {
+      activeTab: 'timer', // 'timer', 'clock', 'stopwatch'
+      
+      // Timer Mode state
+      timerDuration: 300, // default 5 mins in seconds
+      timerRemaining: 300,
+      timerRunning: false,
+      timerInterval: null,
+      timerLabel: 'Starting in:',
+      timerFooter: 'Stay tuned!',
+      timerFinishMsg: 'LIVE NOW!',
+
+      // Clock Mode state
+      clockTimezone: 'local',
+      clock12h: true,
+      clockSeconds: true,
+      clockShowDate: true,
+      clockDateFormat: 'short',
+      clockLabel: 'Local Time',
+      clockInterval: null,
+
+      // Stopwatch Mode state
+      stopwatchElapsed: 0,
+      stopwatchRunning: false,
+      stopwatchLastTime: 0,
+      stopwatchInterval: null,
+      stopwatchLabel: 'Stopwatch',
+      stopwatchFooter: 'Elapsed Time',
+
+      // Styles
+      style: {
+        font: "'Quicksand', sans-serif",
+        color: '#3b82f6',
+        dividers: 'none',
+        transitionType: 'fade',
+        scale: 1.0,
+        glow: 10,
+        shadowY: 8,
+        shadowBlur: 24,
+        shadowOpacity: 35,
+        borderWidth: 2,
+        borderRadius: 12,
+        bgColor: '#000000',
+        bgOpacity: 40
+      },
+      fileId: 'default',
+      lastRenderedString: ''
+    };
+
+    // Storage Key isolates different downloaded copies so they don't overwrite each other
+    const STORAGE_KEY = 'clock_timer_flat_obs_setup_' + (state.fileId || 'default');
+
+    function hexToRgb(hex) {
+      const shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
+      hex = hex.replace(shorthandRegex, (m, r, g, b) => r + r + g + g + b + b);
+      const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return result ? {
+        r: parseInt(result[1], 16),
+        g: parseInt(result[2], 16),
+        b: parseInt(result[3], 16)
+      } : { r: 0, g: 0, b: 0 };
+    }
+
+    function isSameColor(color1, color2) {
+      function toRgbString(col) {
+        if (!col) return '';
+        if (col.startsWith('rgb')) return col.replace(/\s+/g, '');
+        const rgb = hexToRgb(col);
+        return `rgb(${rgb.r},${rgb.g},${rgb.b})`;
+      }
+      return toRgbString(color1) === toRgbString(color2);
+    }
+
+    function saveSetup() {
+      try {
+        const stateCopy = { ...state };
+        stateCopy.timerInterval = null;
+        stateCopy.clockInterval = null;
+        stateCopy.stopwatchInterval = null;
+        stateCopy.timerRunning = false;
+        stateCopy.stopwatchRunning = false;
+
+        const payload = JSON.stringify(stateCopy);
+        try { localStorage.setItem(STORAGE_KEY, payload); } catch (e) {}
+        try {
+          const expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toUTCString();
+          document.cookie = `${STORAGE_KEY}=${encodeURIComponent(payload)}; expires=${expires}; path=/; SameSite=Lax`;
+        } catch (e) {}
+      } catch (err) {
+        console.warn('Could not save configuration:', err);
+      }
+    }
+
+    function loadSetup() {
+      try {
+        let savedRaw = null;
+        try { savedRaw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+        if (!savedRaw && document.cookie) {
+          try {
+            const cookieMatch = document.cookie.match(new RegExp('(?:^|; )' + STORAGE_KEY + '=([^;]*)'));
+            if (cookieMatch) savedRaw = decodeURIComponent(cookieMatch[1]);
+          } catch (e) {}
+        }
+        // Fallback: check embeddedState tag if we bake it there
+        if (!savedRaw) {
+          const embeddedEl = document.getElementById('embeddedState');
+          if (embeddedEl && embeddedEl.textContent.trim().length > 2) {
+            savedRaw = embeddedEl.textContent.trim();
+          }
+        }
+        if (savedRaw) {
+          const parsed = JSON.parse(savedRaw);
+          if (parsed && typeof parsed === 'object') {
+            state = Object.assign(state, parsed);
+          }
+        }
+      } catch (err) {
+        console.warn('Could not load configuration:', err);
+      }
+    }
 
     function setDigitsHTML(newString) {
       const widgetDigits = document.getElementById('widgetDigits');
       if (!widgetDigits) return;
 
-      const anim = document.getElementById('styleAnimation') ? document.getElementById('styleAnimation').value : 'none';
+      const anim = document.getElementById('styleAnimation') ? document.getElementById('styleAnimation').value : 'fade';
       
-      if (anim === 'none' || !lastRenderedString || lastRenderedString.length !== newString.length) {
-        // Render raw string
+      if (anim === 'none' || !state.lastRenderedString || state.lastRenderedString.length !== newString.length) {
         widgetDigits.textContent = newString;
-        lastRenderedString = newString;
+        state.lastRenderedString = newString;
         return;
       }
 
-      // Build comparative string character by character
       let html = '';
       for (let i = 0; i < newString.length; i++) {
         const char = newString[i];
-        const oldChar = lastRenderedString[i];
+        const oldChar = state.lastRenderedString[i];
         
         if (char === ':' || char === '.' || char === ' ') {
           html += `<span class="digit-separator">${char}</span>`;
         } else if (char === oldChar) {
           html += `<span class="digit-char">${char}</span>`;
         } else {
-          // It changed! Add the animation class
           html += `<span class="digit-char changed anim-${anim}">${char}</span>`;
         }
       }
 
       widgetDigits.innerHTML = html;
-      lastRenderedString = newString;
+      state.lastRenderedString = newString;
     }
-    
-    // Timer state
-    let timerDuration = 300; // default 5 mins in seconds
-    let timerRemaining = 300;
-    let timerInterval = null;
-
-    // Stopwatch state
-    let stopwatchElapsed = 0; // in milliseconds
-    let stopwatchInterval = null;
-    let stopwatchLastTime = 0;
-
-    // Clock state timezone
-    let clockTimezone = 'local';
-    let clockInterval = null;
-
-    // Widget style state
-    let widgetStyle = {
-      font: "'Quicksand', sans-serif",
-      color: '#3b82f6',
-      bgOpacity: 40,
-      glow: 10,
-      border: 2,
-      borderRadius: 12,
-      scale: 1.0
-    };
 
     // Toggle timer navigation tab
     function switchTab(tabId) {
       if (tabId === 'style') {
-        // Just show style content
         document.querySelectorAll('.tab-btn').forEach(btn => {
           if (btn.innerText.includes('Style')) btn.classList.add('active');
           else btn.classList.remove('active');
@@ -1422,7 +1503,7 @@
         return;
       }
 
-      activeTab = tabId;
+      state.activeTab = tabId;
       document.querySelectorAll('.tab-btn').forEach(btn => {
         if (btn.innerText.toLowerCase().includes(tabId)) {
           btn.classList.add('active');
@@ -1434,7 +1515,6 @@
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
       document.getElementById(`${tabId}-tab`).classList.add('active');
 
-      // Stop other operations to avoid clock/timer updates overlap
       stopAllTickers();
       
       if (tabId === 'timer') {
@@ -1446,24 +1526,25 @@
       }
       
       updateWidgetText();
+      saveSetup();
     }
 
     function stopAllTickers() {
-      if (timerInterval) clearInterval(timerInterval);
-      if (clockInterval) clearInterval(clockInterval);
-      if (stopwatchInterval) clearInterval(stopwatchInterval);
-      timerInterval = null;
-      clockInterval = null;
-      stopwatchInterval = null;
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      if (state.clockInterval) clearInterval(state.clockInterval);
+      if (state.stopwatchInterval) clearInterval(state.stopwatchInterval);
+      state.timerInterval = null;
+      state.clockInterval = null;
+      state.stopwatchInterval = null;
+      state.timerRunning = false;
+      state.stopwatchRunning = false;
       
-      // Reset button states
       document.getElementById('timer-play-btn').innerHTML = '<span>▶️</span> Start';
       document.getElementById('timer-play-btn').className = 'btn btn-success';
       document.getElementById('stopwatch-play-btn').innerHTML = '<span>▶️</span> Start';
       document.getElementById('stopwatch-play-btn').className = 'btn btn-success';
     }
 
-    // Helper: format time strings
     function formatTimeDigits(secs) {
       const h = Math.floor(secs / 3600);
       const m = Math.floor((secs % 3600) / 60);
@@ -1482,17 +1563,19 @@
       const h = parseInt(document.getElementById('timer-h').value) || 0;
       const m = parseInt(document.getElementById('timer-m').value) || 0;
       const s = parseInt(document.getElementById('timer-s').value) || 0;
-      timerDuration = (h * 3600) + (m * 60) + s;
+      state.timerDuration = (h * 3600) + (m * 60) + s;
       resetTimer();
+      saveSetup();
     }
 
     function resetTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
       }
       
-      timerRemaining = timerDuration;
+      state.timerRemaining = state.timerDuration;
+      state.timerRunning = false;
       
       document.getElementById('timer-play-btn').innerHTML = '<span>▶️</span> Start';
       document.getElementById('timer-play-btn').className = 'btn btn-success';
@@ -1500,29 +1583,31 @@
       updateWidgetText();
     }
 
-    // Toggle cycle play/pause
     function toggleTimer() {
       const btn = document.getElementById('timer-play-btn');
-      if (timerInterval) {
+      if (state.timerInterval) {
         // Pause
-        clearInterval(timerInterval);
-        timerInterval = null;
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+        state.timerRunning = false;
         btn.innerHTML = '<span>▶️</span> Resume';
         btn.className = 'btn btn-success';
       } else {
         // Play
-        if (timerRemaining <= 0) {
-          timerRemaining = timerDuration;
+        if (state.timerRemaining <= 0) {
+          state.timerRemaining = state.timerDuration;
         }
+        state.timerRunning = true;
         btn.innerHTML = '<span>⏸️</span> Pause';
         btn.className = 'btn btn-warning';
-        timerInterval = setInterval(tickTimer, 1000);
+        state.timerInterval = setInterval(tickTimer, 1000);
       }
+      saveSetup();
     }
 
     function tickTimer() {
-      if (timerRemaining > 0) {
-        timerRemaining--;
+      if (state.timerRemaining > 0) {
+        state.timerRemaining--;
         updateTimerDigits();
       } else {
         finishTimer();
@@ -1530,76 +1615,80 @@
     }
 
     function finishTimer() {
-      clearInterval(timerInterval);
-      timerInterval = null;
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
+      state.timerRunning = false;
       document.getElementById('timer-play-btn').innerHTML = '<span>▶️</span> Start';
       document.getElementById('timer-play-btn').className = 'btn btn-success';
       
-      // Show complete state
-      const finText = document.getElementById('timerFinishedText').value;
+      const finText = state.timerFinishMsg;
       document.getElementById('widgetDigits').textContent = finText;
+      saveSetup();
     }
 
     function updateTimerDigits() {
-      setDigitsHTML(formatTimeDigits(timerRemaining));
+      setDigitsHTML(formatTimeDigits(state.timerRemaining));
     }
 
     function adjustTimerDuration(amount) {
-      // Add or remove seconds on the fly
-      if (timerInterval) {
-        timerRemaining = Math.max(0, timerRemaining + amount);
+      if (state.timerInterval) {
+        state.timerRemaining = Math.max(0, state.timerRemaining + amount);
         updateTimerDigits();
       } else {
-        timerDuration = Math.max(0, timerDuration + amount);
+        state.timerDuration = Math.max(0, state.timerDuration + amount);
         resetTimer();
       }
+      saveSetup();
     }
 
     // ==========================================
     // CLOCK MODE MECHANICS
     // ==========================================
     function startClock() {
-      if (clockInterval) clearInterval(clockInterval);
+      if (state.clockInterval) clearInterval(state.clockInterval);
       updateClockDisplay();
-      clockInterval = setInterval(updateClockDisplay, 250);
+      state.clockInterval = setInterval(updateClockDisplay, 250);
     }
 
     function updateClockSettings() {
-      clockTimezone = document.getElementById('clockMode').value;
-      if (activeTab === 'clock') {
+      state.clockTimezone = document.getElementById('clockMode').value;
+      state.clock12h = document.getElementById('clock12h').checked;
+      state.clockSeconds = document.getElementById('clockSeconds').checked;
+      state.clockShowDate = document.getElementById('clockDate').checked;
+      state.clockDateFormat = document.getElementById('clockDateFormat').value;
+      
+      const dfRow = document.getElementById('clockDateFormatRow');
+      if (dfRow) dfRow.style.display = state.clockShowDate ? 'block' : 'none';
+
+      if (state.activeTab === 'clock') {
         startClock();
       }
+      saveSetup();
     }
 
     function updateClockDisplay() {
-      if (activeTab !== 'clock') return;
+      if (state.activeTab !== 'clock') return;
 
       const dateObj = new Date();
       let options = {
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
-        hour12: document.getElementById('clock12h').checked
+        hour12: state.clock12h
       };
 
-      if (clockTimezone !== 'local') {
-        options.timeZone = clockTimezone;
+      if (state.clockTimezone !== 'local') {
+        options.timeZone = state.clockTimezone;
       }
 
-      // Format current time
       try {
         const formatter = new Intl.DateTimeFormat('en-US', options);
         let timeStr = formatter.format(dateObj);
         
-        // Hide seconds if toggled off
-        if (!document.getElementById('clockSeconds').checked) {
-          // Removes seconds from both 12h and 24h outputs safely
+        if (!state.clockSeconds) {
           timeStr = timeStr.replace(/:(\d{2}) (?=[AP]M)/i, '').replace(/:(\d{2})$/, '');
         }
-        
-        // Remove space before AM/PM entirely
         timeStr = timeStr.replace(/\s(?=[AP]M)/i, '');
-
         setDigitsHTML(timeStr);
       } catch (err) {
         let errStr = dateObj.toLocaleTimeString();
@@ -1607,16 +1696,11 @@
         setDigitsHTML(errStr);
       }
 
-      // Format Date if checked
-      if (document.getElementById('clockDate').checked) {
-        document.getElementById('clockDateFormatRow').style.display = 'block';
-        
-        const formatVal = document.getElementById('clockDateFormat').value;
+      if (state.clockShowDate) {
+        const formatVal = state.clockDateFormat;
         let dateStr = '';
-        
-        // Define dateOptions depending on format choice
         let dateOptions = {};
-        if (clockTimezone !== 'local') dateOptions.timeZone = clockTimezone;
+        if (state.clockTimezone !== 'local') dateOptions.timeZone = state.clockTimezone;
 
         try {
           if (formatVal === 'short') {
@@ -1633,9 +1717,9 @@
             let mo = String(dateObj.getMonth() + 1).padStart(2, '0');
             let dy = String(dateObj.getDate()).padStart(2, '0');
             
-            if (clockTimezone !== 'local') {
+            if (state.clockTimezone !== 'local') {
               const partFormatter = new Intl.DateTimeFormat('en-US', {
-                timeZone: clockTimezone,
+                timeZone: state.clockTimezone,
                 year: 'numeric', month: '2-digit', day: '2-digit'
               });
               const parts = partFormatter.formatToParts(dateObj);
@@ -1662,7 +1746,6 @@
           document.getElementById('widgetFooter').textContent = dateObj.toLocaleDateString();
         }
       } else {
-        document.getElementById('clockDateFormatRow').style.display = 'none';
         document.getElementById('widgetFooter').textContent = '';
       }
     }
@@ -1671,11 +1754,12 @@
     // STOPWATCH MODE MECHANICS
     // ==========================================
     function resetStopwatch() {
-      if (stopwatchInterval) {
-        clearInterval(stopwatchInterval);
-        stopwatchInterval = null;
+      if (state.stopwatchInterval) {
+        clearInterval(state.stopwatchInterval);
+        state.stopwatchInterval = null;
       }
-      stopwatchElapsed = 0;
+      state.stopwatchElapsed = 0;
+      state.stopwatchRunning = false;
       document.getElementById('stopwatch-play-btn').innerHTML = '<span>▶️</span> Start';
       document.getElementById('stopwatch-play-btn').className = 'btn btn-success';
       updateStopwatchDisplay();
@@ -1684,32 +1768,35 @@
 
     function toggleStopwatch() {
       const btn = document.getElementById('stopwatch-play-btn');
-      if (stopwatchInterval) {
+      if (state.stopwatchInterval) {
         // Pause
-        clearInterval(stopwatchInterval);
-        stopwatchInterval = null;
+        clearInterval(state.stopwatchInterval);
+        state.stopwatchInterval = null;
+        state.stopwatchRunning = false;
         btn.innerHTML = '<span>▶️</span> Resume';
         btn.className = 'btn btn-success';
       } else {
-        // Start/Play
-        stopwatchLastTime = performance.now();
+        // Start
+        state.stopwatchLastTime = performance.now();
+        state.stopwatchRunning = true;
         btn.innerHTML = '<span>⏸️</span> Pause';
         btn.className = 'btn btn-warning';
-        stopwatchInterval = setInterval(tickStopwatch, 45); // fast refresh rate for hundredths of seconds
+        state.stopwatchInterval = setInterval(tickStopwatch, 45);
       }
+      saveSetup();
     }
 
     function tickStopwatch() {
       const now = performance.now();
-      const dt = now - stopwatchLastTime;
-      stopwatchElapsed += dt;
-      stopwatchLastTime = now;
+      const dt = now - state.stopwatchLastTime;
+      state.stopwatchElapsed += dt;
+      state.stopwatchLastTime = now;
       updateStopwatchDisplay();
     }
 
     function updateStopwatchDisplay() {
-      const totalSecs = Math.floor(stopwatchElapsed / 1000);
-      const ms = Math.floor((stopwatchElapsed % 1000) / 10); // hundredths
+      const totalSecs = Math.floor(state.stopwatchElapsed / 1000);
+      const ms = Math.floor((state.stopwatchElapsed % 1000) / 10);
       
       const h = Math.floor(totalSecs / 3600);
       const m = Math.floor((totalSecs % 3600) / 60);
@@ -1731,26 +1818,33 @@
       const headerEl = document.getElementById('widgetHeader');
       const footerEl = document.getElementById('widgetFooter');
 
-      if (activeTab === 'timer') {
-        headerEl.textContent = document.getElementById('timerHeader').value;
-        // Only show footer if timer is not yet finished
-        if (timerRemaining > 0) {
-          footerEl.textContent = document.getElementById('timerFooter').value;
+      if (state.activeTab === 'timer') {
+        state.timerLabel = document.getElementById('timerHeader').value;
+        state.timerFooter = document.getElementById('timerFooter').value;
+        state.timerFinishMsg = document.getElementById('timerFinishedText').value;
+
+        headerEl.textContent = state.timerLabel;
+        if (state.timerRemaining > 0) {
+          footerEl.textContent = state.timerFooter;
         }
-      } else if (activeTab === 'clock') {
-        headerEl.textContent = document.getElementById('clockHeader').value;
-        // Footer is maintained dynamically inside updateClockDisplay
-      } else if (activeTab === 'stopwatch') {
-        headerEl.textContent = document.getElementById('stopwatchHeader').value;
-        footerEl.textContent = document.getElementById('stopwatchFooter').value;
+      } else if (state.activeTab === 'clock') {
+        state.clockLabel = document.getElementById('clockHeader').value;
+        headerEl.textContent = state.clockLabel;
+      } else if (state.activeTab === 'stopwatch') {
+        state.stopwatchLabel = document.getElementById('stopwatchHeader').value;
+        state.stopwatchFooter = document.getElementById('stopwatchFooter').value;
+
+        headerEl.textContent = state.stopwatchLabel;
+        footerEl.textContent = state.stopwatchFooter;
       }
+      saveSetup();
     }
 
     // ==========================================
     // STYLING CONFIGURATIONS
     // ==========================================
     function applyColorPreset(colorHex, targetEl = null) {
-      widgetStyle.color = colorHex;
+      state.style.color = colorHex;
       document.getElementById('customColorPicker').value = colorHex;
       
       if (targetEl) {
@@ -1769,7 +1863,6 @@
         document.getElementById('styleBorderRadius').value = 16;
         document.getElementById('styleBorder').value = 2;
         document.getElementById('styleScale').value = 1.0;
-        
         document.getElementById('styleShadowY').value = 8;
         document.getElementById('styleShadowBlur').value = 24;
         document.getElementById('styleShadowOpacity').value = 30;
@@ -1781,7 +1874,6 @@
         document.getElementById('styleBorderRadius').value = 20;
         document.getElementById('styleBorder').value = 2;
         document.getElementById('styleScale').value = 1.0;
-        
         document.getElementById('styleShadowY').value = 10;
         document.getElementById('styleShadowBlur').value = 30;
         document.getElementById('styleShadowOpacity').value = 45;
@@ -1793,7 +1885,6 @@
         document.getElementById('styleBorderRadius').value = 12;
         document.getElementById('styleBorder').value = 2;
         document.getElementById('styleScale').value = 1.0;
-        
         document.getElementById('styleShadowY').value = 6;
         document.getElementById('styleShadowBlur').value = 18;
         document.getElementById('styleShadowOpacity').value = 25;
@@ -1805,7 +1896,6 @@
         document.getElementById('styleBorderRadius').value = 8;
         document.getElementById('styleBorder').value = 2;
         document.getElementById('styleScale').value = 1.0;
-        
         document.getElementById('styleShadowY').value = 0;
         document.getElementById('styleShadowBlur').value = 15;
         document.getElementById('styleShadowOpacity').value = 20;
@@ -1817,7 +1907,6 @@
         document.getElementById('styleBorderRadius').value = 12;
         document.getElementById('styleBorder').value = 2;
         document.getElementById('styleScale').value = 1.0;
-        
         document.getElementById('styleShadowY').value = 12;
         document.getElementById('styleShadowBlur').value = 35;
         document.getElementById('styleShadowOpacity').value = 80;
@@ -1847,19 +1936,7 @@
       updateStyleSettings();
     }
 
-    function hexToRgb(hex) {
-      const shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
-      hex = hex.replace(shorthandRegex, (m, r, g, b) => r + r + g + g + b + b);
-      const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-      return result ? {
-        r: parseInt(result[1], 16),
-        g: parseInt(result[2], 16),
-        b: parseInt(result[3], 16)
-      } : { r: 0, g: 0, b: 0 };
-    }
-
     function updateStyleSettings() {
-      // Pull inputs
       const font = document.getElementById('styleFont').value;
       const scale = document.getElementById('styleScale').value;
       const glow = document.getElementById('styleGlow').value;
@@ -1867,66 +1944,63 @@
       const borderRadius = document.getElementById('styleBorderRadius').value;
       const bgOpacity = document.getElementById('styleBgOpacity').value;
       const bgColorHex = document.getElementById('styleBgColor').value;
-      
       const shadowY = document.getElementById('styleShadowY').value;
       const shadowBlur = document.getElementById('styleShadowBlur').value;
       const shadowOpacity = document.getElementById('styleShadowOpacity').value;
+      const separators = document.getElementById('styleSeparator').value;
+      const animType = document.getElementById('styleAnimation').value;
 
-      // Update scale, opacity, and color label displays
       document.getElementById('styleScaleVal').textContent = scale + 'x';
       document.getElementById('styleGlowVal').textContent = glow + 'px';
       document.getElementById('styleBorderVal').textContent = border + 'px';
       document.getElementById('styleBorderRadiusVal').textContent = borderRadius + 'px';
       document.getElementById('styleBgOpacityVal').textContent = bgOpacity + '%';
       document.getElementById('styleBgColorHex').textContent = bgColorHex;
-      
       document.getElementById('styleShadowYVal').textContent = shadowY + 'px';
       document.getElementById('styleShadowBlurVal').textContent = shadowBlur + 'px';
       document.getElementById('styleShadowOpacityVal').textContent = shadowOpacity + '%';
 
-      // Update state
-      widgetStyle.font = font;
-      widgetStyle.scale = scale;
-      widgetStyle.glow = glow;
-      widgetStyle.border = border;
-      widgetStyle.borderRadius = borderRadius;
-      widgetStyle.bgOpacity = bgOpacity;
-      widgetStyle.bgColor = bgColorHex;
-      widgetStyle.shadowY = shadowY;
-      widgetStyle.shadowBlur = shadowBlur;
-      widgetStyle.shadowOpacity = shadowOpacity;
+      // Write to state
+      state.style.font = font;
+      state.style.scale = scale;
+      state.style.glow = glow;
+      state.style.borderWidth = border;
+      state.style.borderRadius = borderRadius;
+      state.style.bgOpacity = bgOpacity;
+      state.style.bgColor = bgColorHex;
+      state.style.shadowY = shadowY;
+      state.style.shadowBlur = shadowBlur;
+      state.style.shadowOpacity = shadowOpacity;
+      state.style.dividers = separators;
+      state.style.transitionType = animType;
 
-      // Parse hex background to rgb to support smooth translucent layers
       const rgb = hexToRgb(bgColorHex);
 
-      // Apply style attributes directly to widget DOM element
       const widget = document.getElementById('timerWidget');
       widget.style.setProperty('--widget-font', font);
-      widget.style.setProperty('--widget-color', widgetStyle.color);
+      widget.style.setProperty('--widget-color', state.style.color);
       widget.style.setProperty('--widget-scale', scale);
       widget.style.setProperty('--widget-glow-intensity', glow + 'px');
       widget.style.setProperty('--widget-border-width', border + 'px');
       widget.style.setProperty('--widget-border-radius', borderRadius + 'px');
-      widget.style.setProperty('--widget-border-color', widgetStyle.color);
+      widget.style.setProperty('--widget-border-color', state.style.color);
       widget.style.setProperty('--widget-bg', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${bgOpacity / 100})`);
-      
       widget.style.setProperty('--widget-shadow-y', shadowY + 'px');
       widget.style.setProperty('--widget-shadow-blur', shadowBlur + 'px');
       widget.style.setProperty('--widget-shadow-opacity', shadowOpacity / 100);
 
-      // Apply dynamic separators class styles
-      const separatorStyle = document.getElementById('styleSeparator').value;
       widget.classList.remove('sep-solid', 'sep-dotted', 'sep-double');
-      if (separatorStyle !== 'none') {
-        widget.classList.add(`sep-${separatorStyle}`);
+      if (separators !== 'none') {
+        widget.classList.add(`sep-${separators}`);
       }
+      saveSetup();
     }
 
     // Preview backgrounds toggling
     function changeScreenBg(mode, customHex = null) {
       const monitor = document.getElementById('previewMonitor');
       monitor.className = 'virtual-screen';
-      monitor.style.backgroundColor = ''; // Clear inline background style
+      monitor.style.backgroundColor = '';
 
       document.querySelectorAll('.bg-option, .bg-custom-wrapper').forEach(el => el.classList.remove('active'));
 
@@ -1942,8 +2016,6 @@
         document.getElementById('bgCustomHex').textContent = customHex;
       }
     }
-
-
 
     // Help Dialog toggle
     function toggleSetupModal() {
@@ -1976,9 +2048,41 @@
       if (toast) toast.remove();
     }
 
-    // Download standalone HTML file with current state baked in
+    // Download standalone HTML file with current state baked in!
     function downloadAsHtml() {
-      const docContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      // Create an isolated state for this specific downloaded version
+      const bakedState = { 
+        ...state, 
+        fileId: 'file_' + Math.random().toString(36).substr(2, 9) 
+      };
+      
+      // Clone the document so we can strip dynamic elements, UI state flags, and notifications
+      const clone = document.documentElement.cloneNode(true);
+      
+      // Ensure the downloaded copy opens with editing mode active and no active OBS states
+      const bodyEl = clone.querySelector('body');
+      if (bodyEl) {
+        bodyEl.classList.remove('obs-mode');
+      }
+      
+      const toastEl = clone.querySelector('#obsModeToast');
+      if (toastEl) {
+        toastEl.remove();
+      }
+
+      // Bake the state directly into the embeddedState script tag
+      const embeddedEl = clone.querySelector('#embeddedState');
+      if (embeddedEl) {
+        embeddedEl.textContent = JSON.stringify(bakedState);
+      }
+
+      let docContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+
+      // Also directly bake/inject the state object into the JS variable definition
+      const stateRegex = /let\s+state\s*=\s*\{[\s\S]*?\};/;
+      const serializedState = `let state = ${JSON.stringify(bakedState, null, 2)};`;
+      docContent = docContent.replace(stateRegex, serializedState);
+
       const blob = new Blob([docContent], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
 
@@ -2000,12 +2104,69 @@
       }
     });
 
+    function syncUIFromState() {
+      // 1. Timer Tab values
+      const totalSecs = state.timerDuration;
+      const h = Math.floor(totalSecs / 3600);
+      const m = Math.floor((totalSecs % 3600) / 60);
+      const s = totalSecs % 60;
+      document.getElementById('timer-h').value = h;
+      document.getElementById('timer-m').value = m;
+      document.getElementById('timer-s').value = s;
 
+      document.getElementById('timerHeader').value = state.timerLabel;
+      document.getElementById('timerFooter').value = state.timerFooter;
+      document.getElementById('timerFinishedText').value = state.timerFinishMsg;
+
+      // 2. Clock Tab values
+      document.getElementById('clockMode').value = state.clockTimezone;
+      document.getElementById('clock12h').checked = state.clock12h;
+      document.getElementById('clockSeconds').checked = state.clockSeconds;
+      document.getElementById('clockDate').checked = state.clockShowDate;
+      document.getElementById('clockDateFormat').value = state.clockDateFormat;
+      document.getElementById('clockHeader').value = state.clockLabel;
+
+      const dfRow = document.getElementById('clockDateFormatRow');
+      if (dfRow) dfRow.style.display = state.clockShowDate ? 'block' : 'none';
+
+      // 3. Stopwatch Tab values
+      document.getElementById('stopwatchHeader').value = state.stopwatchLabel;
+      document.getElementById('stopwatchFooter').value = state.stopwatchFooter;
+
+      // 4. Style Tab values
+      document.getElementById('styleFont').value = state.style.font;
+      document.getElementById('styleSeparator').value = state.style.dividers;
+      document.getElementById('styleAnimation').value = state.style.transitionType;
+
+      document.getElementById('styleScale').value = state.style.scale;
+      document.getElementById('styleGlow').value = state.style.glow;
+      document.getElementById('styleBorder').value = state.style.borderWidth;
+      document.getElementById('styleBorderRadius').value = state.style.borderRadius;
+      document.getElementById('styleBgOpacity').value = state.style.bgOpacity;
+      document.getElementById('styleBgColor').value = state.style.bgColor;
+      document.getElementById('styleShadowY').value = state.style.shadowY;
+      document.getElementById('styleShadowBlur').value = state.style.shadowBlur;
+      document.getElementById('styleShadowOpacity').value = state.style.shadowOpacity;
+
+      document.querySelectorAll('.color-circle').forEach(c => {
+        const dotBg = c.style.backgroundColor;
+        if (dotBg && (isSameColor(state.style.color, dotBg) || isSameColor(state.style.color, c.getAttribute('onclick').match(/'([^']+)'/)[1]))) {
+          c.classList.add('active');
+        } else {
+          c.classList.remove('active');
+        }
+      });
+      document.getElementById('customColorPicker').value = state.style.color;
+
+      switchTab(state.activeTab);
+      updateStyleSettings();
+      updateWidgetText();
+    }
 
     // Startup Init
     window.addEventListener('DOMContentLoaded', () => {
-      resetTimer();
-      updateStyleSettings();
+      loadSetup();
+      syncUIFromState();
     });
   </script>
 </body>
